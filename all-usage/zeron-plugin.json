@@ -1,0 +1,36 @@
+{
+  "id": "all-usage",
+  "name": "All Usage",
+  "version": "0.2.0",
+  "description": "Remaining usage of every signed-in coding account at once (Claude, Codex, Grok, Devin, …), in Zeron’s bottom bar.",
+  "entry": "init.luau",
+  "icon": "icon.svg",
+  "permissions": [
+    "ui.add",
+    "commands"
+  ],
+  "commands": [
+    "python3"
+  ],
+  "settings_description": "Remaining usage of every coding account Zeron reports, side by side in the bottom bar. Hover for each account's windows and reset times; click to refresh.",
+  "settings": [
+    {
+      "id": "show",
+      "kind": "switch",
+      "label": "Show usage of all accounts",
+      "default": true,
+      "section": "Usage"
+    },
+    {
+      "id": "refresh",
+      "kind": "number",
+      "label": "Refresh every",
+      "default": 5,
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "unit": "minutes",
+      "section": "Usage"
+    }
+  ]
+}

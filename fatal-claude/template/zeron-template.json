@@ -1,0 +1,8 @@
+{
+  "id": "fatal-claude",
+  "name": "fataL Claude",
+  "description": "Claude Code look for Zeron: Claude colours, SF Pro and SF Mono, flat layout, sidebar and pickers, over nested child chats.",
+  "author": "you",
+  "version": "1.0.0",
+  "zeron_version": "0.3.4"
+}

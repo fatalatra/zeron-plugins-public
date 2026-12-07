@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Bot · Fatal Claude test fixture</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark; font:14px system-ui; background:#201a17; color:#f5e9df}
+body {margin:0;display:grid;grid-template-columns:var(--sidebar, 242px) minmax(0,1fr);height:100vh}
+aside {container-type:inline-size;background:#261f1c;padding:16px}
+h1 {font-size:17px;margin:0 0 26px} h1 span {color:#e6a777}
+h2 {font-size:12px;color:#c4b5aa;font-weight:500;margin:0 0 10px}
+.row {display:flex;align-items:center;gap:6px;height:35px;padding:0 8px;border-radius:8px}
+.row:first-of-type {background:#344051}
+.project {background:#59466d;color:#f3eaff;padding:2px 4px;border-radius:4px;white-space:nowrap;flex:none}
+.green {background:#455736}
+.short {display:none}
+.name {min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.provider {flex:none;color:#7aa9f0}
+.time {font-size:11px;color:#c4b5aa;flex:none}
+@container (max-width:239px) {
+  body:not(.sidebar-bug) .project {width:17px;text-align:center;padding-inline:0}
+  body:not(.sidebar-bug) .short {display:inline}
+  body:not(.sidebar-bug) .full {display:none}
+}
+main {position:relative; display:flex;flex-direction:column;min-width:0;overflow:hidden;background:linear-gradient(150deg,#39291f,#1e1815 70%)}
+header {height:44px;flex:none; padding:12px 24px;border-bottom:1px solid #ffffff17}
+#scroll {overflow:auto;min-height:0;flex:1;padding:16px 32px}
+#thread,footer {max-width:640px;width:100%;margin-inline:auto}
+p {line-height:21px;margin:0 0 12px;color:#ddd2c9}
+#tail {margin:0;color:#fce7bd}
+footer {flex:none;padding:10px 12px 16px}
+textarea {display:block;width:100%;height:var(--editor);font:14px/22px system-ui;color:inherit;resize:none;background:#332a25;border:1px solid #655245;border-radius:12px;padding:12px}
+.composer-bug footer {position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+</style>
+<body>
+<aside aria-label="Сайдбар">
+  <h1>fataL <span>Claude</span></h1>
+  <h2>Закреплённые</h2>
+  <div class="row"><span class="project green" title="Агент"><span class="short">А</span><span class="full">Агент</span></span><span class="provider" aria-label="Devin">◆</span><span class="name">Проверка композера</span><span class="time">1m</span></div>
+  <div class="row"><span class="project" title="ПРОЕКТ"><span class="short">П</span><span class="full">ПРОЕКТ</span></span><span class="provider" aria-label="Codex">◎</span><span class="name">Сайдбар и статусы</span><span class="time">5m</span></div>
+</aside>
+<main>
+  <header>Тестовый чат · Fatal Claude</header>
+  <div id="scroll"><div id="thread"><p id="tail">Последняя строка: её должно быть видно целиком.</p></div></div>
+  <footer><textarea aria-label="Черновик"></textarea></footer>
+</main>
+<pre id="report" hidden></pre>
+<script>
+const p = new URLSearchParams(location.search);
+const side = Number(p.get("sidebar") || 242);
+const lines = Number(p.get("lines") || 1);
+document.body.style.setProperty("--sidebar", side + "px");
+document.body.style.setProperty("--editor", (26 + 22 * lines) + "px");
+if (p.has("composerBug")) document.body.classList.add("composer-bug");
+if (p.has("sidebarBug")) document.body.classList.add("sidebar-bug");
+const scroll = document.querySelector("#scroll");
+const tail = document.querySelector("#tail");
+const editor = document.querySelector("textarea");
+for (let i = 1; i <= 35; i++) {
+  const paragraph = document.createElement("p");
+  paragraph.textContent = "Строка тестовой переписки " + i + ". Разметка должна сохранять положение при росте поля ввода.";
+  tail.before(paragraph);
+}
+editor.value = Array.from({length:lines}, (_, i) => "Черновик · строка " + (i + 1)).join("\n");
+function rect(el) { return el.getBoundingClientRect(); }
+function rounded(n) { return Math.round(n * 100) / 100; }
+function measure() {
+  scroll.scrollTop = scroll.scrollHeight;
+  const t = rect(tail), c = rect(editor), s = rect(scroll);
+  const rows = [...document.querySelectorAll(".row")].map(row => {
+    const name = row.querySelector(".name");
+    const project = row.querySelector(".project");
+    const label = [...project.children].find(el => getComputedStyle(el).display !== "none").textContent;
+    return { label, project:project.title, title_width_px:rounded(rect(name).width) };
+  });
+  document.querySelector("#report").textContent = JSON.stringify({
+    viewport: [innerWidth, innerHeight], sidebar_width_px: rounded(rect(document.querySelector("aside")).width),
+    editor_height_px: rounded(c.height), tail_to_editor_px: rounded(c.top - t.bottom),
+    tail_in_scroll: t.top >= s.top - 1 && t.bottom <= s.bottom + 1, rows
+  });
+}
+measure();
+window.addEventListener("load", measure);
+</script>

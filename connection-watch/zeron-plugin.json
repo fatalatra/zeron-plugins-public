@@ -1,0 +1,14 @@
+{
+  "id": "connection-watch",
+  "name": "Связь Zeron",
+  "version": "0.4.0",
+  "description": "Индикатор синхронизации рядом с fataL. В стандартном шаблоне — над списком чатов.",
+  "entry": "init.luau",
+  "permissions": [
+    "ui.add",
+    "commands"
+  ],
+  "commands": [
+    "python3"
+  ]
+}
